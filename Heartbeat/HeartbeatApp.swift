@@ -12,6 +12,7 @@ struct HeartbeatApp: App {
     /// One monitor shared by the status item, the popover and the dashboard window.
     @State private var monitor = SystemMonitor()
     @State private var loginItem: LoginItemManager
+    @State private var updater = UpdateManager()
 
     init() {
         let loginItem = LoginItemManager()
@@ -24,6 +25,7 @@ struct HeartbeatApp: App {
             MenuBarView()
                 .environment(monitor)
                 .environment(loginItem)
+                .environment(updater)
         } label: {
             MenuBarLabel(monitor: monitor)
         }

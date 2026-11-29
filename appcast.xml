@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Heartbeat Updates</title>
+    <link>https://github.com/aaronarich/heartbeat</link>
+    <description>Most recent changes with links to updates.</description>
+    <language>en</language>
+    <!-- items -->
+    <item>
+      <title>Version 1.0</title>
+      <pubDate>Sun, 29 Nov 2026 01:13:38 +0000</pubDate>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/aaronarich/heartbeat/releases/download/v1.0/Heartbeat-1.0.zip" sparkle:edSignature="N9XYnxrNBVGt2ZvmSgcxW96kE7mqZ6zG0kDTSylUGYBWzVR42cZFd9VUy8Fm9E+BOhNGd5yZtHqhkvm4AutoAA==" length="1328268" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>

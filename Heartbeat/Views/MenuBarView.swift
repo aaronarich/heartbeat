@@ -33,6 +33,7 @@ struct MenuBarLabel: View {
 struct MenuBarView: View {
     @Environment(SystemMonitor.self) private var monitor
     @Environment(LoginItemManager.self) private var loginItem
+    @Environment(UpdateManager.self) private var updater
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -110,13 +111,22 @@ struct MenuBarView: View {
 
     private var loginItemRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Launch at Login", isOn: Binding(
-                get: { loginItem.isEnabled || loginItem.needsApproval },
-                set: { loginItem.setEnabled($0) }
-            ))
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .font(.callout)
+            HStack {
+                Toggle("Launch at Login", isOn: Binding(
+                    get: { loginItem.isEnabled || loginItem.needsApproval },
+                    set: { loginItem.setEnabled($0) }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .font(.callout)
+                Spacer()
+                Button("Check for Updates…") {
+                    updater.checkForUpdates()
+                }
+                .buttonStyle(.link)
+                .font(.callout)
+                .disabled(!updater.canCheckForUpdates)
+            }
 
             if loginItem.needsApproval {
                 HStack(spacing: 4) {
@@ -175,6 +185,7 @@ struct MeterRow: View {
     MenuBarView()
         .environment(SystemMonitor(previewSnapshot: PreviewData.snapshot, info: PreviewData.info))
         .environment(LoginItemManager())
+        .environment(UpdateManager(preview: true))
 }
 #endif
 
