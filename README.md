@@ -12,7 +12,7 @@ A macOS menu bar app that shows your Mac's vital signs at a glance: CPU load, me
 
 ## Features
 
-- **Menu bar status item** showing live CPU load and SoC temperature.
+- **Configurable menu bar status item** that can show any combination of CPU load, memory usage, SoC temperature, network I/O, and disk I/O (or just the icon).
 - **Popover** with CPU, memory and temperature meters, network and disk rates, and the system thermal state.
 - **Full dashboard** window with 60-second history charts and hover tooltips:
   - **CPU**: user/system/idle split and per-core load, labeled by efficiency and performance cores.
@@ -27,7 +27,7 @@ A macOS menu bar app that shows your Mac's vital signs at a glance: CPU load, me
 
 ## Download
 
-1. Download `Heartbeat-1.0.zip` from the [latest release](https://github.com/aaronarich/heartbeat/releases/latest).
+1. Download `Heartbeat-1.1.zip` from the [latest release](https://github.com/aaronarich/heartbeat/releases/latest).
 2. Unzip it and move `Heartbeat.app` into your Applications folder.
 3. Open it. Heartbeat is signed with Developer ID and notarized by Apple.
 

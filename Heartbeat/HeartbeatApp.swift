@@ -13,6 +13,7 @@ struct HeartbeatApp: App {
     @State private var monitor = SystemMonitor()
     @State private var loginItem: LoginItemManager
     @State private var updater = UpdateManager()
+    @State private var menuBarPreferences = MenuBarPreferences()
 
     init() {
         let loginItem = LoginItemManager()
@@ -26,8 +27,9 @@ struct HeartbeatApp: App {
                 .environment(monitor)
                 .environment(loginItem)
                 .environment(updater)
+                .environment(menuBarPreferences)
         } label: {
-            MenuBarLabel(monitor: monitor)
+            MenuBarLabel(monitor: monitor, preferences: menuBarPreferences)
         }
         .menuBarExtraStyle(.window)
 

@@ -6,26 +6,53 @@
 import SwiftUI
 import AppKit
 
-/// Status item content: CPU load plus the CPU (or SoC die) temperature.
+/// Status item content: icon plus whichever vitals the user enabled.
 struct MenuBarLabel: View {
     let monitor: SystemMonitor
+    let preferences: MenuBarPreferences
 
     var body: some View {
-        Label {
-            Text(text)
-                .monospacedDigit()
-        } icon: {
+        if let text {
+            Label {
+                Text(text)
+                    .monospacedDigit()
+            } icon: {
+                Image(systemName: "waveform.path.ecg")
+            }
+        } else {
             Image(systemName: "waveform.path.ecg")
         }
     }
 
-    private var text: String {
+    private var text: String? {
+        let metrics = preferences.orderedSelection
+        guard !metrics.isEmpty else { return nil }
         guard let snapshot = monitor.snapshot else { return "—" }
-        var parts = [Formatters.percent(snapshot.cpu.busy)]
-        if let temperature = snapshot.temperatures.cpuAverage ?? snapshot.temperatures.dieAverage {
-            parts.append(Formatters.temperatureCompact(temperature))
+
+        let showCPULabel = preferences.isSelected(.memory)
+        var parts: [String] = []
+        for metric in metrics {
+            switch metric {
+            case .cpu:
+                let pct = Formatters.percent(snapshot.cpu.busy)
+                parts.append(showCPULabel ? "CPU \(pct)" : pct)
+            case .memory:
+                parts.append("MEM \(Formatters.percent(snapshot.memory.usedFraction))")
+            case .temperature:
+                if let temperature = snapshot.temperatures.cpuAverage ?? snapshot.temperatures.dieAverage {
+                    parts.append(Formatters.temperatureCompact(temperature))
+                }
+            case .network:
+                let down = Formatters.rateCompact(snapshot.network.downloadBytesPerSecond)
+                let up = Formatters.rateCompact(snapshot.network.uploadBytesPerSecond)
+                parts.append("↓\(down) ↑\(up)")
+            case .disk:
+                let read = Formatters.rateCompact(snapshot.disk.readBytesPerSecond)
+                let write = Formatters.rateCompact(snapshot.disk.writeBytesPerSecond)
+                parts.append("R \(read) W \(write)")
+            }
         }
-        return parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 
@@ -34,6 +61,7 @@ struct MenuBarView: View {
     @Environment(SystemMonitor.self) private var monitor
     @Environment(LoginItemManager.self) private var loginItem
     @Environment(UpdateManager.self) private var updater
+    @Environment(MenuBarPreferences.self) private var menuBarPreferences
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -89,6 +117,10 @@ struct MenuBarView: View {
 
             Divider()
 
+            menuBarRow
+
+            Divider()
+
             loginItemRow
 
             HStack {
@@ -107,6 +139,39 @@ struct MenuBarView: View {
         .padding(14)
         .frame(width: 320)
         .onAppear { loginItem.refresh() }
+    }
+
+    private var menuBarRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Menu Bar")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                ForEach(MenuBarMetric.allCases) { metric in
+                    let active = menuBarPreferences.isSelected(metric)
+                    Button {
+                        menuBarPreferences.toggle(metric)
+                    } label: {
+                        Text(metric.shortLabel)
+                            .font(.caption)
+                            .fontWeight(active ? .medium : .regular)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(active ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.05))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .strokeBorder(active ? Color.accentColor.opacity(0.6) : Color.primary.opacity(0.08), lineWidth: 1)
+                            )
+                            .foregroundStyle(active ? Color.accentColor : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Show \(metric.title) in the menu bar")
+                }
+            }
+        }
     }
 
     private var loginItemRow: some View {
@@ -186,6 +251,7 @@ struct MeterRow: View {
         .environment(SystemMonitor(previewSnapshot: PreviewData.snapshot, info: PreviewData.info))
         .environment(LoginItemManager())
         .environment(UpdateManager(preview: true))
+        .environment(MenuBarPreferences(preview: [.cpu, .temperature]))
 }
 #endif
 

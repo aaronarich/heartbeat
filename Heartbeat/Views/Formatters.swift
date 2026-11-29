@@ -17,6 +17,24 @@ nonisolated enum Formatters {
         Int64(bytesPerSecond.rounded()).formatted(.byteCount(style: .decimal, spellsOutZero: false)) + "/s"
     }
 
+    /// Compact throughput for the menu bar, e.g. "0B", "140K", "1.2M", "2.4G".
+    static func rateCompact(_ bytesPerSecond: Double) -> String {
+        let value = max(0, bytesPerSecond)
+        switch value {
+        case ..<999.5:
+            return "\(Int(value.rounded()))B"
+        case ..<999_500:
+            let kb = value / 1_000
+            return kb < 9.95 ? String(format: "%.1fK", kb) : "\(Int(kb.rounded()))K"
+        case ..<999_500_000:
+            let mb = value / 1_000_000
+            return mb < 9.95 ? String(format: "%.1fM", mb) : "\(Int(mb.rounded()))M"
+        default:
+            let gb = value / 1_000_000_000
+            return gb < 9.95 ? String(format: "%.1fG", gb) : "\(Int(gb.rounded()))G"
+        }
+    }
+
     static func percent(_ fraction: Double) -> String {
         fraction.formatted(.percent.precision(.fractionLength(0)))
     }
